@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f2e38">
+<title>Common ER Estimates · 6/11/2026</title>
+<style>
+  :root{
+    --bg:#eef2f3;
+    --surface:#ffffff;
+    --ink:#0f2e38;
+    --ink-soft:#40575f;
+    --muted:#6b7f86;
+    --line:#dde5e7;
+    --teal:#0e7c7b;
+    --teal-deep:#0b5f5e;
+    --price:#0f2e38;
+    --inc-bg:#fbedd8;
+    --inc-ink:#9a5b12;
+    --inc-line:#f0d6ac;
+    --call-bg:#fae9e9;
+    --call-ink:#a4262c;
+    --call-line:#f0cccc;
+    --chip-bg:#ffffff;
+    --focus:#0e7c7b;
+    --shadow:0 1px 2px rgba(15,46,56,.05),0 2px 8px rgba(15,46,56,.05);
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    line-height:1.4;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  .wrap{max-width:640px;margin:0 auto;}
+
+  /* ---- Header / sticky controls ---- */
+  header{
+    position:sticky;top:0;z-index:20;
+    background:var(--ink);
+    color:#fff;
+    padding:calc(env(safe-area-inset-top) + 14px) 16px 12px;
+    box-shadow:0 2px 10px rgba(15,46,56,.18);
+  }
+  .titlerow{display:flex;align-items:baseline;justify-content:space-between;gap:10px;max-width:640px;margin:0 auto;}
+  h1{font-size:18px;font-weight:700;letter-spacing:.01em;margin:0;}
+  .updated{font-size:12px;color:#9fc4c4;font-weight:500;white-space:nowrap;}
+  .searchbar{max-width:640px;margin:12px auto 0;position:relative;}
+  .searchbar svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none;}
+  #search{
+    width:100%;font-size:16px;font-family:inherit;color:var(--ink);
+    padding:12px 40px 12px 38px;border:none;border-radius:11px;
+    background:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15);
+  }
+  #search:focus{outline:none;box-shadow:0 0 0 3px rgba(14,124,123,.55);}
+  #search::placeholder{color:var(--muted);}
+  .clearbtn{
+    position:absolute;right:6px;top:50%;transform:translateY(-50%);
+    border:none;background:#e6edee;color:var(--ink-soft);
+    width:28px;height:28px;border-radius:50%;font-size:16px;line-height:1;
+    display:none;align-items:center;justify-content:center;cursor:pointer;
+  }
+  .clearbtn.show{display:flex;}
+
+  .chips{
+    display:flex;gap:8px;overflow-x:auto;margin:11px auto 0;padding:0 16px 2px;
+    max-width:640px;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+  }
+  .chips::-webkit-scrollbar{display:none;}
+  .chip{
+    flex:0 0 auto;font-size:13px;font-weight:600;font-family:inherit;
+    padding:7px 13px;border-radius:20px;cursor:pointer;white-space:nowrap;
+    background:rgba(255,255,255,.12);color:#dbe9e9;border:1px solid transparent;
+    transition:background .15s,color .15s;
+  }
+  .chip[aria-pressed="true"]{background:#fff;color:var(--ink);}
+  .chip:focus-visible{outline:2px solid #7fd4d3;outline-offset:2px;}
+
+  /* ---- Body ---- */
+  main{padding:14px 16px 40px;}
+  .count{font-size:12.5px;color:var(--muted);font-weight:600;letter-spacing:.02em;text-transform:uppercase;margin:2px 2px 14px;}
+
+  .cat{margin-bottom:26px;}
+  .cat-head{
+    display:flex;align-items:center;gap:10px;margin:0 2px 10px;
+    position:sticky;top:0;z-index:1;
+  }
+  .cat-name{
+    font-size:12px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;
+    color:var(--teal-deep);
+  }
+  .cat-rule{flex:1;height:1px;background:var(--line);}
+  .cat-count{font-size:11px;font-weight:700;color:var(--muted);}
+  .cat-note{
+    font-size:12.5px;color:var(--ink-soft);background:#e4eeee;
+    border-left:3px solid var(--teal);border-radius:0 8px 8px 0;
+    padding:8px 11px;margin:0 2px 12px;
+  }
+
+  .card{
+    background:var(--surface);border-radius:13px;box-shadow:var(--shadow);
+    padding:13px 15px;margin-bottom:9px;
+  }
+  .card-name{font-size:15px;font-weight:600;color:var(--ink);margin:0 0 7px;}
+  .priceline{display:flex;align-items:baseline;flex-wrap:wrap;gap:9px;}
+  .price{
+    font-size:21px;font-weight:700;color:var(--price);letter-spacing:-.01em;
+    font-variant-numeric:tabular-nums;
+  }
+  .price .cur{font-size:14px;font-weight:600;color:var(--muted);margin-right:1px;vertical-align:1px;}
+  .flag{
+    font-size:11px;font-weight:700;letter-spacing:.02em;
+    padding:3px 8px;border-radius:20px;white-space:nowrap;
+  }
+  .flag.inc{background:var(--inc-bg);color:var(--inc-ink);border:1px solid var(--inc-line);}
+  .price.call{
+    font-size:15px;font-weight:700;color:var(--call-ink);
+    background:var(--call-bg);border:1px solid var(--call-line);
+    padding:5px 11px;border-radius:9px;
+  }
+  .note{font-size:13px;color:var(--muted);margin:8px 0 0;line-height:1.35;}
+
+  .empty{display:none;text-align:center;color:var(--muted);padding:48px 20px;}
+  .empty.show{display:block;}
+  .empty strong{display:block;color:var(--ink-soft);font-size:16px;margin-bottom:4px;}
+
+  /* ---- Legend ---- */
+  .legend{
+    background:var(--surface);border-radius:13px;box-shadow:var(--shadow);
+    padding:14px 15px;margin-top:22px;font-size:13px;color:var(--ink-soft);
+  }
+  .legend .row{display:flex;gap:10px;align-items:flex-start;margin-bottom:11px;}
+  .legend .row:last-child{margin-bottom:0;}
+  .legend .marker{flex:0 0 auto;margin-top:1px;}
+  .legend .flag.inc{margin-top:0;}
+  .legend .ophtha{
+    font-weight:600;color:var(--call-ink);background:var(--call-bg);
+    border:1px solid var(--call-line);border-radius:8px;padding:9px 11px;
+  }
+  mark{background:#ffe9a8;color:inherit;border-radius:2px;padding:0 1px;}
+
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="titlerow">
+      <h1>Common ER Estimates</h1>
+      <span class="updated">Updated 6/11/2026</span>
+    </div>
+    <div class="searchbar">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
+      <input id="search" type="search" inputmode="search" autocomplete="off" placeholder="Search procedure, condition, note…" aria-label="Search estimates">
+      <button class="clearbtn" id="clear" aria-label="Clear search">✕</button>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="Filter by category"></div>
+  </header>
+
+  <main>
+    <div class="count" id="count"></div>
+    <div id="list"></div>
+    <div class="empty" id="empty"><strong>No matches</strong>Try a shorter term or a different category.</div>
+
+    <div class="legend">
+      <div class="row">
+        <span class="flag inc marker">▲ may increase</span>
+        <span>Estimate has a high probability of increasing with a complicated recovery or extended hospitalization.</span>
+      </div>
+      <div class="row">
+        <span class="ophtha">All ophthalmologic emergency phone calls are directed to the ophthalmology service directly.</span>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+const DATA = [
+  {cat:"Emergency", items:[
+    {n:"Minor laceration or procedure", lo:700, hi:1000, note:"Day case"},
+    {n:"Simple bandage or bandage change", lo:300, hi:600, note:"Price depends on if it might need sedation, splint, etc."},
+    {n:"Generic overnight with INC / ICU monitoring", lo:1200, hi:1800, note:"Very stable, < 1 day hospitalization"},
+    {n:"HBC", lo:1500, hi:2500, inc:true, note:"No significant injuries, < 1 day hospitalization"},
+    {n:"Vomiting / diarrhea — ERTGH estimate", lo:1200, hi:1800, note:"Simple dietary indiscretion, < 1 day hospitalization"},
+    {n:"Intoxication — ERTGH", lo:1500, hi:2500, inc:true, note:"1 day in hospital, IVF"},
+  ]},
+  {cat:"Internal Medicine", items:[
+    {n:"General", lo:3000, hi:6000},
+    {n:"Addisonian", lo:4000, hi:6000},
+    {n:"Pancreatitis / DKA / HE / DM — cat", lo:4000, hi:6000, inc:true},
+    {n:"Pancreatitis / DKA / HE / DM — dog", lo:4000, hi:7000, inc:true, note:"Complicated / extended hospitalization"},
+    {n:"Liver disease / failure", lo:4000, hi:6000, inc:true},
+    {n:"Renal disease / failure", lo:4000, hi:6000, inc:true},
+    {n:"IMHA / ITP / Anemia — small dogs & cats", lo:4000, hi:8000, inc:true},
+    {n:"IMHA / ITP / Anemia — large & giant breeds", lo:5000, hi:9000, inc:true},
+    {n:"Respiratory distress / asthma — simple", lo:3000, hi:4000, note:"NO bronchoscopy"},
+    {n:"Respiratory distress / asthma — complicated", lo:4000, hi:6000, inc:true, note:"Includes bronchoscopy"},
+    {n:"Aspiration pneumonia / bronchopneumonia", lo:3000, hi:6000, inc:true},
+    {n:"Pleural effusion", lo:3000, hi:6000, note:"Not CHF; not including surgery"},
+    {n:"Endoscopic foreign body retrieval (simple)", lo:2000, hi:3000},
+  ]},
+  {cat:"Cardiology", items:[
+    {n:"General — CHF; small breed dog or cat", lo:2800, hi:4500, inc:true, note:"Rads, ECG, Echo, meds, etc."},
+    {n:"General — CHF; large breed dog", lo:3500, hi:5000, inc:true, note:"Rads, ECG, Echo, meds, etc."},
+    {n:"Pacemaker", lo:7000, hi:10000, note:"Upper end if placed emergently after-hours"},
+    {n:"Complicated cardiac (DCM, arrhythmia)", lo:3500, hi:5000, note:"Rads, ECG, Echo, meds, Holter, etc."},
+    {n:"Heartworm extraction (caval syndrome)", lo:6000, hi:9000},
+    {n:"Feline ATE", lo:3500, hi:5500},
+    {n:"Balloon valvuloplasty", lo:5500, hi:9000},
+    {n:"Electrophysiology (EP) mapping", lo:7000, hi:9000},
+  ]},
+  {cat:"Neurology", items:[
+    {n:"Back (any size)", lo:7000, hi:9000, note:"MRI + IVDH surgery"},
+    {n:"Neck (any size)", lo:7000, hi:9000, note:"MRI + IVDH surgery"},
+    {n:"Spinal fracture / luxation", lo:10000, hi:14000, inc:true, note:"MRI, CT, surgery"},
+    {n:"Brain — medical, no imaging", lo:2500, hi:3500, note:"NO MRI"},
+    {n:"Brain — medical, with imaging", lo:4500, hi:5500, note:"WITH MRI"},
+    {n:"Brain — surgical", lo:12000, hi:14000, inc:true, note:"MRI and surgery"},
+    {n:"Neuromuscular disease", lo:3500, hi:5500, note:"EMG, biopsies, etc. NO MRI"},
+  ]},
+  {cat:"Oncology", note:"Sicker patients: add $1,000 to the high end of the estimate (on oxygen, continuous ECG, etc.).", items:[
+    {n:"Oncology work-up — new patient", lo:3000, hi:5500},
+    {n:"Chemotherapy reaction", lo:2000, hi:4000, inc:true, note:"Vomiting, neutropenia"},
+  ]},
+  {cat:"Surgery", note:"No owner should be promised next-day surgery or imaging.", items:[
+    {n:"GDV", lo:6000, hi:8000, inc:true},
+    {n:"GDV — unstable (non-responsive lactate)", lo:8000, hi:15000, inc:true},
+    {n:"Hemoabdomen", lo:6700, hi:8700, note:"Includes imaging, surgery, and 1 transfusion"},
+    {n:"Septic abdomen (small breed dog / cat)", lo:7500, hi:9500, inc:true},
+    {n:"Septic abdomen (large / giant breed dog)", lo:8500, hi:10500, inc:true},
+    {n:"Foreign body / SI obstruction", lo:5000, hi:7000, note:"Routine, non-septic"},
+    {n:"GB mucocele", lo:7500, hi:9500, note:"If ruptured — give septic abdomen estimate"},
+    {n:"Emergency cesarean section", lo:3700, hi:5200},
+    {n:"Spay dehiscence", lo:4500, hi:6500, inc:true, note:"Stable / non-septic; if severe contamination or damage, quote septic abdomen"},
+    {n:"Pyometra — OHE", lo:4000, hi:6000, note:"Stable / non-septic"},
+    {n:"Wounds requiring hospitalization, anesthesia & closure with surgery service (bite, laceration, etc.)", lo:4000, hi:5500, inc:true, note:"Drains / hospitalization 2–3 days"},
+    {n:"Wounds — if penetrates abdomen", lo:4500, hi:6500, inc:true},
+    {n:"Wounds — if penetrates thorax", lo:6500, hi:8500, inc:true},
+    {n:"Open wound management requiring hospitalization", lo:4000, hi:5000, inc:true, note:"Estimate may not include final closure"},
+    {n:"Open wound — long-term VAC / open wound care anticipated", call:true},
+    {n:"Fracture repair (cat or small breed dog)", lo:4500, hi:6500, note:"Simple — long bone, closed"},
+    {n:"Fracture repair (large or giant breed dog)", lo:5000, hi:7000, note:"Simple — long bone, closed OR single pelvic fx OR single SI luxation"},
+    {n:"Polytrauma cases", call:true, note:"Multiple surgical fractures / wounds / etc."},
+    {n:"Diaphragmatic hernia", lo:5000, hi:7000, inc:true, note:"Increase if unstable"},
+    {n:"Perineal hernia — complicated, bladder entrapment / organ incarceration", lo:6000, hi:8000},
+    {n:"Perineal urethrostomy", lo:4500, hi:6000},
+    {n:"Amputation (cat or small breed dog)", lo:5000, hi:6000},
+    {n:"Amputation (large or giant breed dog)", lo:5500, hi:6500},
+    {n:"Cystotomy", lo:4700, hi:6700},
+    {n:"Tracheal stent", lo:7000, hi:9000, inc:true, note:"May increase if stent not in stock"},
+    {n:"Urethral stent", lo:8000, hi:10000, inc:true, note:"Stents will always have to be ordered"},
+    {n:"SUB system", lo:8000, hi:10000, inc:true, note:"Does not include any follow-up care"},
+  ]},
+  {cat:"Dentistry & Oral Surgery", items:[
+    {n:"Tooth fracture, simple", lo:1800, hi:3300, note:"Intraoral rads, no CT"},
+    {n:"Tooth fracture, more complex", lo:2800, hi:4300, note:"Includes CT"},
+    {n:"Mandibular fracture — simple", lo:4000, hi:7000, note:"Wire + splint"},
+    {n:"Mandibular fracture — complex", lo:4000, hi:9000, note:"Bone plate"},
+    {n:"Polytrauma", lo:4000, hi:9000, note:"Mandibular and maxillary fractures"},
+    {n:"Retrobulbar abscess", lo:3000, hi:6000},
+  ]},
+  {cat:"Critical Care", items:[
+    {n:"Intoxication", lo:3000, hi:4000, inc:true, note:"2–3 days in hospital, IVF, etc."},
+    {n:"Trauma", lo:3000, hi:4000, inc:true, note:"No surgery, +/− oxygen, 2–3 days hospitalization"},
+    {n:"Blocked cat (stable / simple)", lo:2000, hi:3000, note:"If home in 1–2 days"},
+    {n:"Blocked cat (severely ill / complicated)", lo:3000, hi:4000, note:"No surgery"},
+    {n:"Gastritis / enteritis — acute", lo:2000, hi:3000, inc:true, note:"1–2 days hospitalization"},
+    {n:"Parvovirus gastroenteritis", lo:4000, hi:7000, inc:true},
+    {n:"Pyothorax — cat", lo:8000, hi:10000, inc:true},
+    {n:"Pyothorax — dog", lo:8000, hi:12000, inc:true, note:"CT scan +/− surgery +/− oxygen"},
+  ]},
+];
+
+const fmt = n => n.toLocaleString('en-US');
+const esc = s => s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
+const listEl  = document.getElementById('list');
+const countEl = document.getElementById('count');
+const emptyEl = document.getElementById('empty');
+const searchEl= document.getElementById('search');
+const clearEl = document.getElementById('clear');
+const chipsEl = document.getElementById('chips');
+
+let activeCat = 'All';
+let query = '';
+
+// Build chips
+const cats = ['All', ...DATA.map(d => d.cat)];
+cats.forEach(c => {
+  const b = document.createElement('button');
+  b.className = 'chip';
+  b.textContent = c;
+  b.setAttribute('aria-pressed', c === 'All' ? 'true' : 'false');
+  b.addEventListener('click', () => {
+    activeCat = c;
+    [...chipsEl.children].forEach(ch => ch.setAttribute('aria-pressed', ch === b ? 'true' : 'false'));
+    render();
+  });
+  chipsEl.appendChild(b);
+});
+
+function priceHTML(it){
+  if(it.call) return '<span class="price call">Call Resident</span>';
+  const flag = it.inc ? '<span class="flag inc">▲ may increase</span>' : '';
+  return '<span class="price"><span class="cur">$</span>'+fmt(it.lo)+'–'+fmt(it.hi)+'</span>'+flag;
+}
+
+function highlight(text, q){
+  const safe = esc(text);
+  if(!q) return safe;
+  const re = new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig');
+  return safe.replace(re, '<mark>$1</mark>');
+}
+
+function render(){
+  const q = query.trim().toLowerCase();
+  let total = 0;
+  let html = '';
+
+  DATA.forEach(group => {
+    if(activeCat !== 'All' && activeCat !== group.cat) return;
+
+    const matches = group.items.filter(it => {
+      if(!q) return true;
+      return (it.n + ' ' + (it.note||'') + ' ' + group.cat).toLowerCase().includes(q);
+    });
+    if(!matches.length) return;
+    total += matches.length;
+
+    html += '<section class="cat"><div class="cat-head">'
+      + '<span class="cat-name">'+esc(group.cat)+'</span>'
+      + '<span class="cat-rule"></span>'
+      + '<span class="cat-count">'+matches.length+'</span></div>';
+    if(group.note) html += '<div class="cat-note">'+esc(group.note)+'</div>';
+
+    matches.forEach(it => {
+      html += '<article class="card">'
+        + '<p class="card-name">'+highlight(it.n, q)+'</p>'
+        + '<div class="priceline">'+priceHTML(it)+'</div>'
+        + (it.note ? '<p class="note">'+highlight(it.note, q)+'</p>' : '')
+        + '</article>';
+    });
+    html += '</section>';
+  });
+
+  listEl.innerHTML = html;
+  emptyEl.classList.toggle('show', total === 0);
+  countEl.textContent = total + (total === 1 ? ' estimate' : ' estimates');
+}
+
+searchEl.addEventListener('input', e => {
+  query = e.target.value;
+  clearEl.classList.toggle('show', query.length > 0);
+  render();
+});
+clearEl.addEventListener('click', () => {
+  query = ''; searchEl.value = ''; clearEl.classList.remove('show');
+  searchEl.focus(); render();
+});
+
+render();
+</script>
+</body>
+</html>
