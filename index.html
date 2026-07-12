@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f2e38">
-<title>Common ER Estimates · 6/11/2026</title>
+<title>Common ER Estimates · 7/11/2026</title>
 <style>
   :root{
     --bg:#eef2f3;
@@ -152,7 +152,7 @@
   <header>
     <div class="titlerow">
       <h1>Common ER Estimates</h1>
-      <span class="updated">Updated 6/11/2026</span>
+      <span class="updated">Updated 7/11/2026</span>
     </div>
     <div class="searchbar">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
@@ -230,7 +230,7 @@ const DATA = [
   {cat:"Surgery", note:"No owner should be promised next-day surgery or imaging.", items:[
     {n:"GDV", lo:6000, hi:8000, inc:true},
     {n:"GDV — unstable (non-responsive lactate)", lo:8000, hi:15000, inc:true},
-    {n:"Hemoabdomen", lo:6700, hi:8700, note:"Includes imaging, surgery, and 1 transfusion"},
+    {n:"Hemoabdomen", lo:7000, hi:9000, note:"Includes imaging, surgery, and 1 transfusion"},
     {n:"Septic abdomen (small breed dog / cat)", lo:7500, hi:9500, inc:true},
     {n:"Septic abdomen (large / giant breed dog)", lo:8500, hi:10500, inc:true},
     {n:"Foreign body / SI obstruction", lo:5000, hi:7000, note:"Routine, non-septic"},
@@ -243,10 +243,10 @@ const DATA = [
     {n:"Wounds — if penetrates thorax", lo:6500, hi:8500, inc:true},
     {n:"Open wound management requiring hospitalization", lo:4000, hi:5000, inc:true, note:"Estimate may not include final closure"},
     {n:"Open wound — long-term VAC / open wound care anticipated", call:true},
-    {n:"Fracture repair (cat or small breed dog)", lo:4500, hi:6500, note:"Simple — long bone, closed"},
-    {n:"Fracture repair (large or giant breed dog)", lo:5000, hi:7000, note:"Simple — long bone, closed OR single pelvic fx OR single SI luxation"},
+    {n:"Fracture repair (cat or small breed dog)", lo:5000, hi:7000, note:"Simple — long bone, closed"},
+    {n:"Fracture repair (large or giant breed dog)", lo:5500, hi:7500, note:"Simple — long bone, closed OR single pelvic fx OR single SI luxation"},
     {n:"Polytrauma cases", call:true, note:"Multiple surgical fractures / wounds / etc."},
-    {n:"Diaphragmatic hernia", lo:5000, hi:7000, inc:true, note:"Increase if unstable"},
+    {n:"Diaphragmatic hernia", lo:6000, hi:8000, inc:true, note:"Increase if unstable"},
     {n:"Perineal hernia — complicated, bladder entrapment / organ incarceration", lo:6000, hi:8000},
     {n:"Perineal urethrostomy", lo:4500, hi:6000},
     {n:"Amputation (cat or small breed dog)", lo:5000, hi:6000},
@@ -254,7 +254,7 @@ const DATA = [
     {n:"Cystotomy", lo:4700, hi:6700},
     {n:"Tracheal stent", lo:7000, hi:9000, inc:true, note:"May increase if stent not in stock"},
     {n:"Urethral stent", lo:8000, hi:10000, inc:true, note:"Stents will always have to be ordered"},
-    {n:"SUB system", lo:8000, hi:10000, inc:true, note:"Does not include any follow-up care"},
+    {n:"SUB system", lo:8000, hi:10000, inc:true, note:"If patient is stable; does not include any follow-up care"},
   ]},
   {cat:"Dentistry & Oral Surgery", items:[
     {n:"Tooth fracture, simple", lo:1800, hi:3300, note:"Intraoral rads, no CT"},
